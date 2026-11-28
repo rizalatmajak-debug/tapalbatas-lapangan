@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapalBatas Lapangan</title>
+<meta name="theme-color" content="#B8321F">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* VOICE: alat kerja lapangan, tenang dan tegas, terbaca di bawah matahari
+   IDEA: buku catatan juru pasang patok: satu halaman per bidang, satu baris per titik
+   PICTURE: daftar titik T1..Tn dengan foto berstempel koordinat dan sketsa bidang
+   COLOUR and TYPE: kertas krem, tinta gelap, merah patok sebagai aksen; Archivo, Atkinson Hyperlegible Next, IBM Plex Mono untuk angka
+   LAYOUT: satu kolom ramah HP, tombol 48px, bilah aksi bawah */
+:root{color-scheme:light dark;--bg:light-dark(#F7F3EA,#121417);--card:light-dark(#FFFFFF,#1B1E23);--ink:light-dark(#1F2329,#F1EEE8);--mute:light-dark(#5A5F67,#A9A49B);--line:light-dark(#E2DACB,#2E3238);--red:light-dark(#B8321F,#F0654F);--redInk:light-dark(#FFFFFF,#160B08);--soft:light-dark(#F1E7D6,#24282E);--ok:light-dark(#2F6B3A,#7CC48A);--warn:light-dark(#9A5B00,#F2B45A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px}
+header.top h1{font-size:20px}header.top h1 b{color:var(--red)}
+header.top .sub{font-size:13px;color:var(--mute);margin-left:auto;text-align:right}
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,16px) 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 45%,transparent);outline-offset:1px}
+button,.btn{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.pri,.btn.pri{background:var(--red);color:var(--redInk);border-color:transparent}
+button.ghost{background:transparent}
+button.sm{min-height:40px;font-size:14px;padding:0 12px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--mute)}.small{font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--soft)}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}
+.job{display:flex;gap:12px;align-items:center;cursor:pointer;width:100%;text-align:left;justify-content:flex-start;padding:14px;min-height:72px}
+.job .t{font-weight:700}.job .m{font-size:13px;color:var(--mute)}
+.pt{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.thumb{width:96px;height:96px;border-radius:10px;background:var(--soft);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);text-align:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.tag{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;color:var(--red)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,16px)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:10px}
+.bar .in>*{flex:1 1 0}
+.sketch{width:100%;aspect-ratio:4/3;background:var(--soft);border-radius:12px;display:block}
+.preview{width:100%;border-radius:12px;display:block;background:var(--soft)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
+.empty{text-align:center;padding:36px 16px}
+.empty h2{font-size:26px;margin-bottom:8px}
+.stat{font-family:Archivo,sans-serif;font-size:28px;font-weight:800}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}td.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Tapal<b>Batas</b> Lapangan</h1><span class="sub" id="hdrSub">Dokumentasi patok berkoordinat</span></header>
+<main id="app"></main>
+<div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
+<input type="file" id="fileIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="restoreIn" accept="application/json,.json" hidden>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WA = '0858-7991-9910';
+const KET = ['Sudut utara','Sudut timur laut','Sudut timur','Sudut tenggara','Sudut selatan','Sudut barat daya','Sudut barat','Sudut barat laut','Titik belok','Titik bersama tetangga'];
+const JENIS = ['Standar 60 (tugu beton, huruf e)','Paralon 100 (huruf b)','Beton 100 (huruf e)','Pipa besi (huruf a)','Kayu keras (huruf c)','Tugu bata (huruf d)'];
+const SISI = ['utara','timur','selatan','barat'];
+let jobs = [], cur = null, curPt = null, view = 'list', dl = null, db = null, memOnly = false;
+
+/* ---------- storage (IndexedDB, falls back to memory) ---------- */
+function openDB(){ return new Promise((res) => { try { const r = indexedDB.open('tapalbatas-lapangan', 1); r.onupgradeneeded = () => r.result.createObjectStore('jobs', {keyPath:'id'}); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } }); }
+function dbAll(){ return new Promise(res => { if(!db) return res([]); try { const q = db.transaction('jobs').objectStore('jobs').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch(e){ res([]); } }); }
+let saveT = null;
+function persist(job){ clearTimeout(saveT); saveT = setTimeout(() => { if(!db) return; try { db.transaction('jobs','readwrite').objectStore('jobs').put(job); } catch(e){ toast('Gagal menyimpan di perangkat. Cadangkan data Anda.'); } }, 250); }
+function dbDel(id){ try { db && db.transaction('jobs','readwrite').objectStore('jobs').delete(id); } catch(e){} }
+
+/* ---------- helpers ---------- */
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+const uid = () => Math.random().toString(36).slice(2,10);
+const fmtDate = ts => new Date(ts).toLocaleString('id-ID', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+const fmtDay = ts => new Date(ts).toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'});
+const f6 = v => (v == null || isNaN(v)) ? '-' : Number(v).toFixed(6);
+const hasCoord = p => p.lat != null && p.lon != null && !isNaN(p.lat) && !isNaN(p.lon);
+function newJob(){ const t = Date.now(); const d = new Date(t); const no = `TB-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${uid().slice(0,4).toUpperCase()}`; return {id:uid(), no, created:t, pemohon:'', berkas:'', desa:'', kec:'', kab:'', petugas:'', tanggal:new Date(t).toISOString().slice(0,10), tetangga:{utara:'',timur:'',selatan:'',barat:''}, catatan:'', points:[]}; }
+function parseCoords(s){
+  s = String(s || '').trim(); if(!s) return null;
+  const dms = [...s.matchAll(/(\d+(?:\.\d+)?)\s*°\s*(\d+(?:\.\d+)?)?\s*['’′]?\s*(\d+(?:\.\d+)?)?\s*["”″]?\s*([NSEWUTB])/gi)];
+  if(dms.length >= 2){ const v = dms.slice(0,2).map(m => { let x = (+m[1]) + (+(m[2]||0))/60 + (+(m[3]||0))/3600; const h = m[4].toUpperCase(); if(h==='S'||h==='W'||h==='B') x = -x; return {x,h}; }); const lat = v.find(o => 'NSU'.includes(o.h) ), lon = v.find(o => 'EWTB'.includes(o.h)); if(lat && lon) return {lat:lat.x, lon:lon.x}; }
+  const m = s.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/); if(m){ const lat = +m[1], lon = +m[2]; if(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return {lat, lon}; }
+  return null;
+}
+/* EXIF: GPS + DateTimeOriginal from a JPEG */
+function readExif(buf){
+  try {
+    const v = new DataView(buf); if(v.getUint16(0) !== 0xFFD8) return null; let o = 2;
+    while(o < v.byteLength - 4){ const mk = v.getUint16(o); const len = v.getUint16(o+2); if(mk === 0xFFE1 && v.getUint32(o+4) === 0x45786966){ return parseTiff(v, o+10); } if((mk & 0xFF00) !== 0xFF00) break; o += 2 + len; }
+  } catch(e){}
+  return null;
+}
+function parseTiff(v, t){
+  const le = v.getUint16(t) === 0x4949; const u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+  const ifd = p => { const n = u16(p), out = {}; for(let i = 0; i < n; i++){ const e = p + 2 + i*12; out[u16(e)] = {type:u16(e+2), count:u32(e+4), off:e+8}; } return out; };
+  const rat = (e, i) => { const p = t + u32(e.off) + i*8; return u32(p) / (u32(p+4) || 1); };
+  const asc = e => { const p = e.count > 4 ? t + u32(e.off) : e.off; let s = ''; for(let i = 0; i < e.count - 1; i++) s += String.fromCharCode(v.getUint8(p+i)); return s; };
+  const r = {}; const i0 = ifd(t + u32(t+4));
+  if(i0[0x8769]){ const ex = ifd(t + u32(i0[0x8769].off)); if(ex[0x9003]) r.dt = asc(ex[0x9003]); }
+  if(i0[0x8825]){ const g = ifd(t + u32(i0[0x8825].off)); if(g[2] && g[4]){ const d = e => rat(e,0) + rat(e,1)/60 + rat(e,2)/3600; let lat = d(g[2]), lon = d(g[4]); if(g[1] && asc(g[1]).startsWith('S')) lat = -lat; if(g[3] && asc(g[3]).startsWith('W')) lon = -lon; if(lat || lon){ r.lat = lat; r.lon = lon; } } }
+  return r;
+}
+function exifTime(s){ const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5], +m[6]).getTime() : null; }
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function downscale(file){ const url = URL.createObjectURL(file); try { const img = await loadImg(url); const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.82); } finally { URL.revokeObjectURL(url); } }
+async function stamp(p, job){
+  if(!p.photo) return null; const img = await loadImg(p.photo); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const W = c.width, H = c.height, fs = Math.max(16, Math.round(Math.min(W, H) * 0.034)), pad = Math.round(fs*0.7), lines = 3, bh = pad*2 + fs*1.35*lines;
+  x.fillStyle = 'rgba(12,14,18,0.72)'; x.fillRect(0, H - bh, W, bh); x.fillStyle = '#E4513F'; x.fillRect(0, H - bh, Math.round(fs*0.35), bh);
+  x.textBaseline = 'top'; const L = pad + fs*0.5; let y = H - bh + pad;
+  x.font = `700 ${fs}px Archivo, sans-serif`; x.fillStyle = '#FFFFFF'; x.fillText(`${p.label} · ${p.ket}`, L, y); y += fs*1.35;
+  x.font = `600 ${Math.round(fs*0.9)}px 'IBM Plex Mono', monospace`; x.fillText(hasCoord(p) ? `${f6(p.lat)}, ${f6(p.lon)}${p.acc ? '  ±' + Math.round(p.acc) + ' m' : ''}` : 'Koordinat belum diisi', L, y); y += fs*1.35;
+  x.font = `400 ${Math.round(fs*0.85)}px 'Atkinson Hyperlegible Next', sans-serif`; x.fillStyle = '#E8E3DA'; x.fillText(`${fmtDate(p.time || Date.now())} · ${[job.desa, job.kec].filter(Boolean).join(', ') || 'Lokasi'} · ${p.srcLabel || ''}`.trim(), L, y);
+  x.font = `800 ${Math.round(fs*0.9)}px Archivo, sans-serif`; x.textAlign = 'right'; x.fillStyle = '#FFFFFF'; x.fillText('TapalBatas', W - pad, H - bh + pad);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+/* geometry: local metres, shoelace area, perimeter */
+function geom(points){
+  const P = points.filter(hasCoord); if(P.length < 2) return {P, area:0, per:0, xy:[]};
+  const lat0 = P.reduce((s,p) => s + p.lat, 0) / P.length, lon0 = P.reduce((s,p) => s + p.lon, 0) / P.length, kx = 111320*Math.cos(lat0*Math.PI/180), ky = 110540;
+  const xy = P.map(p => [(p.lon - lon0)*kx, (p.lat - lat0)*ky]); let a = 0, per = 0;
+  for(let i = 0; i < xy.length; i++){ const [x1,y1] = xy[i], [x2,y2] = xy[(i+1) % xy.length]; a += x1*y2 - x2*y1; if(P.length > 2 || i === 0) per += Math.hypot(x2-x1, y2-y1); }
+  return {P, xy, area: P.length > 2 ? Math.abs(a)/2 : 0, per};
+}
+function sketchSVG(job){
+  const g = geom(job.points); if(g.P.length < 2) return `<div class="sketch" style="display:flex;align-items:center;justify-content:center"><span class="muted small">Sketsa muncul setelah minimal 2 titik berkoordinat</span></div>`;
+  const xs = g.xy.map(p => p[0]), ys = g.xy.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys), span = Math.max(mxx-mnx, mxy-mny, 1), W = 400, H = 300, m = 46, k = Math.min((W-2*m)/(mxx-mnx||span), (H-2*m)/(mxy-mny||span));
+  const X = x => m + (x - mnx)*k + ((W-2*m) - (mxx-mnx)*k)/2, Y = y => H - m - (y - mny)*k - ((H-2*m) - (mxy-mny)*k)/2;
+  const pts = g.xy.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+  const labels = g.P.map((p,i) => `<circle cx="${X(g.xy[i][0])}" cy="${Y(g.xy[i][1])}" r="6" fill="#E4513F" stroke="#fff" stroke-width="2"/><text x="${X(g.xy[i][0]) + 9}" y="${Y(g.xy[i][1]) - 9}" font-family="Archivo, sans-serif" font-weight="800" font-size="14" fill="currentColor">${esc(p.label)}</text>`).join('');
+  const sb = Math.pow(10, Math.floor(Math.log10(span/3))), sbpx = sb*k;
+  return `<svg class="sketch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sketsa bidang dari koordinat titik" style="color:var(--ink)"><polygon points="${pts}" fill="rgba(228,81,63,0.14)" stroke="#E4513F" stroke-width="2"/>${labels}<g transform="translate(${W-34},34)"><path d="M0 -18 L7 6 L0 1 L-7 6 Z" fill="currentColor"/><text y="22" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">U</text></g><g transform="translate(16,${H-18})"><line x1="0" y1="0" x2="${sbpx}" y2="0" stroke="currentColor" stroke-width="3"/><text x="0" y="-6" font-size="11" fill="currentColor">${sb >= 1 ? sb : sb.toFixed(1)} m</text></g></svg>`;
+}
+
+/* ---------- views ---------- */
+function setBar(html){ const b = $('#bar'); if(!html){ b.hidden = true; return; } $('#barIn').innerHTML = html; b.hidden = false; }
+function render(){
+  const app = $('#app');
+  if(view === 'list') return renderList(app);
+  if(view === 'job') return renderJob(app);
+  if(view === 'point') return renderPoint(app);
+  if(view === 'export') return renderExport(app);
+}
+function renderList(app){
+  $('#hdrSub').textContent = 'Dokumentasi patok berkoordinat';
+  const store = memOnly ? `<p class="note">Penyimpanan perangkat tidak tersedia di tampilan ini. Data hilang bila halaman ditutup; unduh cadangan secara berkala.</p>` : '';
+  if(!jobs.length){ app.innerHTML = `<div class="card empty"><h2>Belum ada pekerjaan</h2><p class="muted">Buat satu pekerjaan per bidang tanah. Tiap patok difoto, diberi koordinat, lalu diekspor menjadi PDF lampiran pendampingan.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-a="new">Pekerjaan baru</button><button data-a="demo">Lihat contoh</button><button data-a="restore">Pulihkan cadangan</button></div>${store}</div>`; setBar(null); return; }
+  app.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:24px">Pekerjaan</h2><div class="row"><button class="sm" data-a="restore">Pulihkan</button><button class="sm" data-a="backup">Cadangkan</button></div></div>` +
+    jobs.slice().sort((a,b) => b.created - a.created).map(j => { const n = j.points.length, ok = j.points.filter(p => p.photo && hasCoord(p)).length; return `<button class="card job" data-a="open" data-id="${esc(j.id)}"><div style="flex:1"><div class="t">${esc(j.pemohon || 'Tanpa nama pemohon')}</div><div class="m">${esc([j.desa, j.kec, j.kab].filter(Boolean).join(', ') || 'Lokasi belum diisi')} · ${esc(j.no)}</div></div><span class="pill ${ok === n && n ? 'ok' : 'warn'}">${ok}/${n} titik</span></button>`; }).join('') + store;
+  setBar(`<button class="pri" data-a="new">Pekerjaan baru</button>`);
+}
+function field(k, label, val, type='text', ph=''){ return `<label class="f">${label}<input data-f="${k}" type="${type}" value="${esc(val)}" placeholder="${esc(ph)}"></label>`; }
+function renderJob(app){
+  const j = cur; $('#hdrSub').textContent = j.no;
+  const g = geom(j.points);
+  app.innerHTML = `<button class="ghost sm" data-a="back">← Semua pekerjaan</button>
+  <div class="card"><details ${j.pemohon ? '' : 'open'}><summary>Data pemohon dan lokasi</summary>
+  <div class="grid2" style="margin-top:8px">${field('pemohon','Nama pemohon',j.pemohon)}${field('berkas','Nomor berkas (opsional)',j.berkas)}${field('desa','Desa/kelurahan',j.desa)}${field('kec','Kecamatan',j.kec)}${field('kab','Kabupaten/kota',j.kab)}${field('tanggal','Tanggal pemasangan',j.tanggal,'date')}${field('petugas','Petugas pendamping',j.petugas)}</div>
+  <h3 style="font-size:16px;margin:16px 0 8px">Pemilik tanah yang berbatasan</h3><div class="grid2">${SISI.map(s => `<label class="f">Sisi ${s}<input data-t="${s}" value="${esc(j.tetangga[s])}" placeholder="Nama pemilik"></label>`).join('')}</div>
+  <label class="f" style="margin-top:10px">Catatan<textarea data-f="catatan" rows="2">${esc(j.catatan)}</textarea></label></details></div>
+  <div class="row" style="justify-content:space-between;margin:6px 0 10px"><h2 style="font-size:22px">Titik patok</h2><span class="muted small">${g.P.length >= 3 ? `Perkiraan luas ${Math.round(g.area).toLocaleString('id-ID')} m² · keliling ${Math.round(g.per)} m` : 'Tambahkan titik searah jarum jam'}</span></div>
+  ${j.points.length ? j.points.map((p,i) => `<div class="card pt"><div class="thumb">${p.photo ? `<img src="${p.photo}" alt="Foto ${esc(p.label)}">` : 'Belum ada foto'}</div><div><div class="row" style="justify-content:space-between"><span class="tag">${esc(p.label)}</span><span class="pill ${p.photo && hasCoord(p) ? 'ok' : 'warn'}">${p.photo && hasCoord(p) ? 'Lengkap' : (!p.photo ? 'Perlu foto' : 'Perlu koordinat')}</span></div><div style="font-weight:600">${esc(p.ket)}</div><div class="mono small muted">${hasCoord(p) ? `${f6(p.lat)}, ${f6(p.lon)}` : 'koordinat kosong'}</div><div class="row" style="margin-top:8px"><button class="sm" data-a="edit" data-i="${i}">Ubah</button><button class="sm ghost" data-a="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Naikkan ${esc(p.label)}">↑</button><button class="sm ghost" data-a="down" data-i="${i}" ${i < j.points.length-1 ? '' : 'disabled'} aria-label="Turunkan ${esc(p.label)}">↓</button></div></div></div>`).join('') : `<div class="card empty" style="padding:24px"><p class="muted" style="margin:0">Belum ada titik. Mulai dari sudut utara, lalu searah jarum jam.</p></div>`}
+  <div class="card">${sketchSVG(j)}<p class="note">Sketsa dari koordinat ponsel (akurasi beberapa meter). Bukan hasil ukur resmi.</p></div>
+  <button class="ghost sm" data-a="deljob" style="color:var(--red)">Hapus pekerjaan ini</button>`;
+  setBar(`<button data-a="addpt">+ Titik ${'T' + (j.points.length + 1)}</button><button class="pri" data-a="export" ${j.points.length ? '' : 'disabled'}>Ekspor PDF</button>`);
+}
+function renderPoint(app){
+  const p = curPt, j = cur; $('#hdrSub').textContent = `${j.no} · ${p.label}`;
+  app.innerHTML = `<button class="ghost sm" data-a="tojob">← Kembali ke daftar titik</button>
+  <div class="card"><div class="row" style="justify-content:space-between"><span class="tag" style="font-size:28px">${esc(p.label)}</span><span class="pill ${p.photo && hasCoord(p) ? 'ok' : 'warn'}">${p.photo && hasCoord(p) ? 'Lengkap' : 'Belum lengkap'}</span></div>
+  <div class="grid2" style="margin-top:10px"><label class="f">Keterangan titik<select data-p="ket">${KET.map(k => `<option ${k === p.ket ? 'selected' : ''}>${k}</option>`).join('')}</select></label><label class="f">Jenis patok<select data-p="jenis">${JENIS.map(k => `<option ${k === p.jenis ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div></div>
+  <div class="card"><h3 style="font-size:17px;margin-bottom:10px">1. Foto patok</h3><div id="prev">${p.photo ? '<p class="muted small">Memuat pratinjau…</p>' : '<p class="muted small" style="margin:0 0 10px">Foto patok tegak lurus, ujung merah dan stiker nomor titik terlihat.</p>'}</div><button class="${p.photo ? '' : 'pri'}" data-a="photo" style="width:100%">${p.photo ? 'Ganti foto' : 'Ambil / pilih foto'}</button></div>
+  <div class="card"><h3 style="font-size:17px;margin-bottom:10px">2. Koordinat</h3>
+  <div class="grid2"><label class="f">Lintang (lat)<input data-p="lat" inputmode="decimal" value="${p.lat ?? ''}" placeholder="-7.012345"></label><label class="f">Bujur (lon)<input data-p="lon" inputmode="decimal" value="${p.lon ?? ''}" placeholder="110.345678"></label></div>
+  <label class="f" style="margin-top:10px">Tempel dari Google Maps<input id="paste" placeholder="contoh: -7.012345, 110.345678 atau tautan peta"></label>
+  <div class="row" style="margin-top:10px"><button class="sm" data-a="gps">Ambil GPS</button><span class="small muted">Sumber: <b>${esc(p.srcLabel || 'belum ada')}</b>${p.acc ? ` · ±${Math.round(p.acc)} m` : ''}</span></div>
+  <p class="note">Koordinat diisi otomatis bila foto menyimpan lokasi. Di Google Maps: tekan lama titik patok, salin angka koordinatnya, lalu tempel di sini.</p></div>
+  <button class="ghost sm" data-a="delpt" style="color:var(--red)">Hapus titik ${esc(p.label)}</button>`;
+  setBar(`<button class="pri" data-a="tojob">Simpan titik</button>`);
+  if(p.photo) stamp(p, j).then(u => { const d = $('#prev'); if(d && u) d.innerHTML = `<img class="preview" src="${u}" alt="Foto ${esc(p.label)} berstempel koordinat"><p class="note">Pratinjau foto berstempel, seperti yang masuk ke PDF.</p>`; });
+}
+function renderExport(app){
+  const j = cur, g = geom(j.points), lengkap = j.points.filter(p => p.photo && hasCoord(p)).length, kurang = j.points.length - lengkap; $('#hdrSub').textContent = j.no;
+  app.innerHTML = `<button class="ghost sm" data-a="tojob">← Kembali</button>
+  <div class="card"><h2 style="font-size:24px;margin-bottom:6px">Lampiran pendampingan</h2><p class="muted" style="margin:0">${esc(j.pemohon || 'Pemohon')} · ${esc([j.desa, j.kec, j.kab].filter(Boolean).join(', '))}</p>
+  <div class="grid2" style="margin-top:14px"><div><div class="stat">${j.points.length}</div><div class="small muted">titik patok</div></div><div><div class="stat">${g.P.length >= 3 ? (g.area >= 10000 ? (g.area/10000).toFixed(2) + ' ha' : Math.round(g.area).toLocaleString('id-ID') + ' m²') : '-'}</div><div class="small muted">perkiraan luas</div></div></div>
+  ${kurang ? `<p class="pill warn" style="margin-top:12px">${kurang} titik belum lengkap; tetap bisa diekspor</p>` : ''}</div>
+  <div class="card scroll"><table><thead><tr><th>Titik</th><th>Keterangan</th><th>Lintang</th><th>Bujur</th></tr></thead><tbody>${j.points.map(p => `<tr><td><b>${esc(p.label)}</b></td><td>${esc(p.ket)}</td><td class="num mono">${f6(p.lat)}</td><td class="num mono">${f6(p.lon)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card">${sketchSVG(j)}</div>
+  <p class="note" id="dlNote">${dl ? 'PDF akan ditawarkan untuk diunduh setelah Anda menekan tombol.' : 'PDF akan diunduh langsung ke perangkat.'}</p>`;
+  setBar(`<button data-a="backup">Cadangkan</button><button class="pri" data-a="pdf">Unduh PDF</button>`);
+}
+
+/* ---------- PDF ---------- */
+async function makePDF(j){
+  if(!window.jspdf){ toast('Pustaka PDF belum termuat. Periksa koneksi lalu coba lagi.'); return null; }
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({unit:'mm', format:'a4'}); const W = 210, M = 16; let y;
+  const ink = [31,35,41], mute = [90,95,103], red = [184,50,31];
+  const head = (title) => { doc.setFillColor(...ink); doc.rect(0, 0, W, 22, 'F'); doc.setFillColor(...red); doc.rect(0, 22, W, 1.6, 'F'); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text(title, M, 13.5); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.text(`${j.no}`, W - M, 13.5, {align:'right'}); doc.setTextColor(...ink); y = 32; };
+  const kv = (k, v) => { doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...mute); doc.text(k, M, y); doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.text(String(v || '-'), M + 48, y, {maxWidth: W - 2*M - 48}); y += 6.2; };
+  const sec = t => { y += 3; doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...red); doc.text(t, M, y); doc.setDrawColor(226,218,203); doc.line(M, y + 2, W - M, y + 2); y += 8; doc.setTextColor(...ink); };
+  const g = geom(j.points);
+  head('LAMPIRAN DOKUMENTASI PEMASANGAN TANDA BATAS');
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...mute); doc.text('Dokumentasi pendampingan pemasangan patok oleh TapalBatas, mendukung pemenuhan Pasal 19A ayat (2) Permen ATR/BPN 16/2021.', M, y, {maxWidth: W - 2*M}); y += 10;
+  sec('Data pemohon dan lokasi'); kv('Nama pemohon', j.pemohon); kv('Nomor berkas', j.berkas); kv('Lokasi', [j.desa, j.kec, j.kab].filter(Boolean).join(', ')); kv('Tanggal pemasangan', j.tanggal ? fmtDay(j.tanggal) : ''); kv('Petugas pendamping', j.petugas); kv('Jumlah titik', `${j.points.length} titik`); kv('Perkiraan luas', g.P.length >= 3 ? `${Math.round(g.area).toLocaleString('id-ID')} m2 (${(g.area/10000).toFixed(3)} ha), keliling ${Math.round(g.per)} m` : '-');
+  sec('Pemilik tanah yang berbatasan'); SISI.forEach(s => kv('Sisi ' + s, j.tetangga[s]));
+  sec('Daftar titik patok');
+  const cols = [['Titik',14],['Keterangan',38],['Jenis patok',46],['Lintang',24],['Bujur',26],['Akurasi',15],['Waktu',15]];
+  const th = () => { doc.setFillColor(241,231,214); doc.rect(M, y - 4.5, W - 2*M, 7, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(8.5); let x = M + 1.5; cols.forEach(([t,w]) => { doc.text(t, x, y); x += w; }); y += 6; };
+  th(); doc.setFont('helvetica','normal');
+  j.points.forEach(p => { if(y > 270){ doc.addPage(); head('DAFTAR TITIK PATOK (LANJUTAN)'); th(); doc.setFont('helvetica','normal'); } let x = M + 1.5; const t = p.time ? new Date(p.time) : null; const cells = [p.label, p.ket, p.jenis.replace(/ \(.*\)/,''), f6(p.lat), f6(p.lon), p.acc ? '±' + Math.round(p.acc) + ' m' : '-', t ? `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}` : '-']; doc.setFontSize(8.5); cells.forEach((c,i) => { doc.text(String(c), x, y, {maxWidth: cols[i][1] - 2}); x += cols[i][1]; }); doc.setDrawColor(226,218,203); doc.line(M, y + 2.2, W - M, y + 2.2); y += 7; });
+  /* sketch */
+  if(g.P.length >= 2){ if(y > 190){ doc.addPage(); head('SKETSA BIDANG'); } sec('Sketsa bidang dari koordinat'); const bx = M, by = y, bw = W - 2*M, bh = 78; doc.setFillColor(247,243,234); doc.rect(bx, by, bw, bh, 'F');
+    const xs = g.xy.map(p => p[0]), ys = g.xy.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys), sp = Math.max(mxx-mnx, mxy-mny, 1), mm = 12, k = Math.min((bw-2*mm)/(mxx-mnx||sp), (bh-2*mm)/(mxy-mny||sp));
+    const X = x => bx + mm + (x-mnx)*k + ((bw-2*mm)-(mxx-mnx)*k)/2, Y = v => by + bh - mm - (v-mny)*k - ((bh-2*mm)-(mxy-mny)*k)/2;
+    doc.setDrawColor(...red); doc.setLineWidth(0.6); for(let i = 0; i < g.xy.length; i++){ const a = g.xy[i], b = g.xy[(i+1) % g.xy.length]; if(g.xy.length === 2 && i === 1) break; doc.line(X(a[0]), Y(a[1]), X(b[0]), Y(b[1])); const d = Math.hypot(b[0]-a[0], b[1]-a[1]); doc.setFontSize(7.5); doc.setTextColor(...mute); doc.text(`${d.toFixed(1)} m`, (X(a[0])+X(b[0]))/2 + 1.5, (Y(a[1])+Y(b[1]))/2 - 1.5); }
+    g.P.forEach((p,i) => { doc.setFillColor(...red); doc.circle(X(g.xy[i][0]), Y(g.xy[i][1]), 1.6, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...ink); doc.text(p.label, X(g.xy[i][0]) + 2.5, Y(g.xy[i][1]) - 2.5); });
+    doc.setLineWidth(0.2); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('U', bx + bw - 8, by + 13, {align:'center'}); doc.setFillColor(...ink); doc.triangle(bx + bw - 8, by + 4, bx + bw - 10.5, by + 10, bx + bw - 5.5, by + 10, 'F');
+    y = by + bh + 5; doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...mute); doc.text('Sketsa disusun dari koordinat ponsel dengan akurasi beberapa meter. Bukan hasil pengukuran resmi Kantor Pertanahan.', M, y, {maxWidth: W - 2*M}); }
+  /* photos: 2 per page */
+  const withPhoto = j.points.filter(p => p.photo);
+  for(let i = 0; i < withPhoto.length; i++){
+    if(i % 2 === 0){ doc.addPage(); head('FOTO TANDA BATAS BERKOORDINAT'); }
+    const p = withPhoto[i]; const s = await stamp(p, j); const img = await loadImg(s); const boxW = W - 2*M, boxH = 105; let w = boxW, h = img.naturalHeight / img.naturalWidth * w; if(h > boxH){ h = boxH; w = img.naturalWidth / img.naturalHeight * h; }
+    const top = i % 2 === 0 ? 30 : 152; doc.addImage(s, 'JPEG', M + (boxW - w)/2, top, w, h);
+    doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(...ink); doc.text(`${p.label} · ${p.ket} · ${p.jenis}`, M, top + h + 6, {maxWidth: boxW});
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...mute); doc.text(`Koordinat ${f6(p.lat)}, ${f6(p.lon)}${p.acc ? ' (±' + Math.round(p.acc) + ' m)' : ''} · ${p.time ? fmtDate(p.time) : '-'} · sumber: ${p.srcLabel || '-'}`, M, top + h + 11, {maxWidth: boxW});
+  }
+  /* signatures */
+  doc.addPage(); head('PERNYATAAN DAN TANDA TANGAN');
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...ink);
+  doc.text(`Pada ${j.tanggal ? fmtDay(j.tanggal) : '................'} telah dilakukan pemasangan ${j.points.length} tanda batas pada bidang tanah milik ${j.pemohon || '................'} di ${[j.desa, j.kec, j.kab].filter(Boolean).join(', ') || '................'}. Titik batas ditunjukkan oleh pemohon dan disaksikan serta disetujui oleh pemilik tanah yang berbatasan, sebagaimana didokumentasikan dalam lampiran ini.`, M, y, {maxWidth: W - 2*M, lineHeightFactor: 1.5}); y += 30;
+  const sig = (x, yy, role, name) => { doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...mute); doc.text(role, x, yy); doc.setDrawColor(...ink); doc.line(x, yy + 24, x + 52, yy + 24); doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.text(name || '(......................................)', x, yy + 29, {maxWidth: 52}); };
+  const cx = [M, M + 61, M + 122];
+  sig(cx[0], y, 'Pemohon', j.pemohon); sig(cx[1], y, 'Petugas pendamping', j.petugas); y += 42;
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.text('Pemilik tanah yang berbatasan', M, y); y += 7;
+  SISI.forEach((s, i) => sig(cx[i % 3], y + Math.floor(i/3)*40, 'Sisi ' + s, j.tetangga[s]));
+  y += 88; doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...mute);
+  doc.text('Dokumen ini adalah dokumentasi pendampingan dari usaha swasta, bukan dokumen resmi Kementerian ATR/BPN. Surat Pernyataan Pemasangan Tanda Batas dan Persetujuan Pemilik yang Berbatasan tetap dibuat menurut format Lampiran I Permen ATR/BPN 16/2021. Pengukuran resmi dilakukan oleh Kantor Pertanahan.', M, y, {maxWidth: W - 2*M, lineHeightFactor: 1.45});
+  if(j.catatan){ y += 18; doc.setTextColor(...ink); doc.text('Catatan: ' + j.catatan, M, y, {maxWidth: W - 2*M}); }
+  const n = doc.getNumberOfPages(); for(let i = 1; i <= n; i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...mute); doc.text(`TapalBatas · WA ${WA}`, M, 289); doc.text(`Halaman ${i} dari ${n}`, W - M, 289, {align:'right'}); }
+  return doc;
+}
+async function savePDF(){
+  const j = cur; const btn = document.querySelector('[data-a="pdf"]'); if(btn){ btn.disabled = true; btn.textContent = 'Menyusun PDF…'; }
+  try { const doc = await makePDF(j); if(!doc) return; const name = `Lampiran-Patok-${(j.pemohon || 'pemohon').replace(/[^A-Za-z0-9]+/g,'-')}-${j.no}.pdf`;
+    if(dl){ const blob = doc.output('blob'); try { await dl.save({filename:name, data:blob}); toast('PDF tersimpan'); } catch(e){ toast(e && e.code === 'declined' ? 'Unduhan dibatalkan' : 'PDF tidak bisa diunduh di tampilan ini'); } }
+    else { doc.save(name); toast('PDF diunduh'); }
+  } catch(e){ toast('Gagal menyusun PDF'); }
+  finally { if(btn){ btn.disabled = false; btn.textContent = 'Unduh PDF'; } }
+}
+async function backup(){ const data = JSON.stringify({app:'tapalbatas-lapangan', v:1, saved:Date.now(), jobs}); const name = `cadangan-tapalbatas-${new Date().toISOString().slice(0,10)}.json`; if(dl){ try { await dl.save({filename:name, data}); toast('Cadangan tersimpan'); } catch(e){ toast('Cadangan tidak tersimpan'); } } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } }
+
+/* ---------- demo ---------- */
+async function demoPhoto(label){ const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const x = c.getContext('2d'); const g = x.createLinearGradient(0,0,0,900); g.addColorStop(0,'#9CC4E4'); g.addColorStop(0.42,'#D9E6EC'); g.addColorStop(0.43,'#7E9B52'); g.addColorStop(1,'#4B3420'); x.fillStyle = g; x.fillRect(0,0,1200,900); x.fillStyle = '#A3A8AF'; x.fillRect(540, 360, 120, 380); x.fillStyle = '#7F858D'; x.beginPath(); x.moveTo(660,360); x.lineTo(720,330); x.lineTo(720,710); x.lineTo(660,740); x.fill(); x.fillStyle = '#E4513F'; x.fillRect(540, 360, 120, 120); x.fillStyle = '#8C2118'; x.beginPath(); x.moveTo(660,360); x.lineTo(720,330); x.lineTo(720,450); x.lineTo(660,480); x.fill(); x.fillStyle = '#F27463'; x.beginPath(); x.moveTo(540,360); x.lineTo(600,330); x.lineTo(720,330); x.lineTo(660,360); x.fill(); x.fillStyle = '#fff'; x.fillRect(560, 385, 80, 50); x.fillStyle = '#B02E22'; x.font = '800 34px Archivo, sans-serif'; x.textAlign = 'center'; x.fillText(label, 600, 422); return c.toDataURL('image/jpeg', 0.8); }
+async function loadDemo(){ const j = newJob(); Object.assign(j, {pemohon:'Contoh: Budi Santoso', desa:'Ngadirgo', kec:'Mijen', kab:'Kota Semarang', petugas:'Contoh petugas', tetangga:{utara:'Contoh: Siti', timur:'Contoh: Hadi', selatan:'Jalan desa', barat:'Contoh: Rahmat'}, catatan:'Data contoh untuk mencoba aplikasi.'});
+  const base = [[-7.031200,110.338400,'Sudut barat laut'],[-7.031180,110.338720,'Sudut timur laut'],[-7.031520,110.338760,'Sudut tenggara'],[-7.031560,110.338420,'Sudut barat daya']];
+  for(let i = 0; i < base.length; i++){ j.points.push({id:uid(), label:'T'+(i+1), ket:base[i][2], jenis:JENIS[0], lat:base[i][0], lon:base[i][1], acc:4, time:Date.now() - (4-i)*300000, src:'demo', srcLabel:'contoh', photo: await demoPhoto('T'+(i+1))}); }
+  jobs.push(j); persist(j); cur = j; view = 'job'; render(); toast('Contoh dimuat; data ini bisa dihapus'); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if(!b) return; const a = b.dataset.a, i = +b.dataset.i;
+  if(a === 'new'){ const j = newJob(); jobs.push(j); persist(j); cur = j; view = 'job'; render(); }
+  else if(a === 'demo') loadDemo();
+  else if(a === 'open'){ cur = jobs.find(j => j.id === b.dataset.id); view = 'job'; render(); }
+  else if(a === 'back'){ cur = null; view = 'list'; render(); }
+  else if(a === 'addpt'){ const n = cur.points.length + 1; const p = {id:uid(), label:'T'+n, ket:KET[Math.min(n-1, 7)] || 'Titik belok', jenis:(cur.points.at(-1) || {}).jenis || JENIS[0], lat:null, lon:null, acc:null, time:null, src:'', srcLabel:'', photo:null}; cur.points.push(p); persist(cur); curPt = p; view = 'point'; render(); }
+  else if(a === 'edit'){ curPt = cur.points[i]; view = 'point'; render(); }
+  else if(a === 'up' || a === 'down'){ const k = a === 'up' ? i - 1 : i + 1; [cur.points[i], cur.points[k]] = [cur.points[k], cur.points[i]]; cur.points.forEach((p,n) => p.label = 'T' + (n+1)); persist(cur); render(); }
+  else if(a === 'tojob'){ curPt = null; view = 'job'; render(); }
+  else if(a === 'delpt'){ if(b.dataset.sure){ cur.points = cur.points.filter(p => p !== curPt); cur.points.forEach((p,n) => p.label = 'T' + (n+1)); persist(cur); curPt = null; view = 'job'; render(); } else { b.dataset.sure = 1; b.textContent = 'Tekan sekali lagi untuk menghapus'; } }
+  else if(a === 'deljob'){ if(b.dataset.sure){ jobs = jobs.filter(j => j !== cur); dbDel(cur.id); cur = null; view = 'list'; render(); } else { b.dataset.sure = 1; b.textContent = 'Tekan sekali lagi: semua titik dan foto ikut terhapus'; } }
+  else if(a === 'photo') $('#fileIn').click();
+  else if(a === 'gps'){ if(!navigator.geolocation){ toast('GPS tidak tersedia. Tempel koordinat dari Google Maps.'); return; } b.disabled = true; b.textContent = 'Mencari lokasi…';
+    navigator.geolocation.getCurrentPosition(pos => { Object.assign(curPt, {lat:pos.coords.latitude, lon:pos.coords.longitude, acc:pos.coords.accuracy, time:curPt.time || Date.now(), src:'gps', srcLabel:'GPS ponsel'}); persist(cur); render(); toast('Lokasi tercatat'); },
+      () => { b.disabled = false; b.textContent = 'Ambil GPS'; toast('GPS diblokir di tampilan ini. Tempel koordinat dari Google Maps atau buka aplikasi di peramban.'); }, {enableHighAccuracy:true, timeout:20000, maximumAge:0}); }
+  else if(a === 'export'){ view = 'export'; render(); }
+  else if(a === 'pdf') savePDF();
+  else if(a === 'backup') backup();
+  else if(a === 'restore') $('#restoreIn').click();
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.f && cur){ cur[t.dataset.f] = t.value; persist(cur); }
+  else if(t.dataset.t && cur){ cur.tetangga[t.dataset.t] = t.value; persist(cur); }
+  else if(t.dataset.p && curPt){ const k = t.dataset.p; if(k === 'lat' || k === 'lon'){ const v = parseFloat(String(t.value).replace(',', '.')); curPt[k] = isNaN(v) ? null : v; curPt.src = 'manual'; curPt.srcLabel = 'diisi manual'; curPt.acc = null; } else curPt[k] = t.value; persist(cur); }
+});
+document.addEventListener('change', e => { if(e.target.dataset.p && curPt && (e.target.dataset.p === 'lat' || e.target.dataset.p === 'lon')) render(); if(e.target.dataset.p === 'ket' || e.target.dataset.p === 'jenis') render(); });
+document.addEventListener('paste', e => { if(e.target.id !== 'paste') return; setTimeout(() => applyPaste(e.target.value), 0); });
+document.addEventListener('keydown', e => { if(e.target.id === 'paste' && e.key === 'Enter') applyPaste(e.target.value); });
+function applyPaste(v){ const c = parseCoords(v); if(!c){ toast('Format koordinat tidak dikenali'); return; } Object.assign(curPt, {lat:c.lat, lon:c.lon, acc:null, src:'maps', srcLabel:'Google Maps', time:curPt.time || Date.now()}); persist(cur); render(); toast('Koordinat diisi'); }
+$('#fileIn').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f || !curPt) return; toast('Memproses foto…');
+  try { const buf = await f.arrayBuffer(); const ex = readExif(buf) || {}; curPt.photo = await downscale(f); curPt.time = exifTime(ex.dt) || f.lastModified || Date.now();
+    if(ex.lat != null){ Object.assign(curPt, {lat:ex.lat, lon:ex.lon, acc:null, src:'exif', srcLabel:'lokasi di foto'}); toast('Koordinat diambil dari foto'); }
+    else if(!hasCoord(curPt)) toast('Foto tidak menyimpan lokasi. Isi koordinat di bawah.');
+    persist(cur); render(); } catch(err){ toast('Foto tidak bisa dibaca'); } });
+$('#restoreIn').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f) return; try { const d = JSON.parse(await f.text()); if(d.app !== 'tapalbatas-lapangan' || !Array.isArray(d.jobs)) throw 0; let n = 0; d.jobs.forEach(j => { if(j && j.id && Array.isArray(j.points) && !jobs.some(x => x.id === j.id)){ jobs.push(j); persist(j); n++; } }); render(); toast(`${n} pekerjaan dipulihkan`); } catch(err){ toast('Berkas cadangan tidak valid'); } });
+
+/* ---------- start ---------- */
+try { if('serviceWorker' in navigator && location.protocol === 'https:' && !(window.claude)) navigator.serviceWorker.register('sw.js'); } catch(e){}
+(async () => { db = await openDB(); memOnly = !db; jobs = await dbAll(); render(); })();
+render();
+(async () => { try { if(window.claude && typeof claude.use === 'function'){ dl = await claude.use('downloads'); if(view === 'export') render(); } } catch(e){ dl = null; } })();
+}
+</script>
+</body>
+</html>
