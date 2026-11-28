@@ -53,7 +53,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .tag{font-family:Archivo,sans-serif;font-variation-settings:'wdth' 118;font-weight:800;text-shadow:0 0 18px rgba(240,101,79,0.35);font-size:20px;color:var(--red)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(12,14,18,0.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px max(4vw,16px)}
 .bar .in{max-width:760px;margin:0 auto;display:flex;gap:10px}
-.bar .in>*{flex:1 1 0}
+.bar .in>*{flex:1 1 0;padding:0 10px;white-space:nowrap}
 .sketch{width:100%;aspect-ratio:4/3;background:radial-gradient(circle at 50% 40%,#2A211D,#121418 75%);border-radius:12px;display:block}
 .preview{width:100%;border-radius:12px;display:block;background:var(--soft)}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
@@ -177,7 +177,7 @@ function renderList(app){
   const store = memOnly ? `<p class="note">Penyimpanan perangkat tidak tersedia di tampilan ini. Data hilang bila halaman ditutup; unduh cadangan secara berkala.</p>` : '';
   if(!jobs.length){ app.innerHTML = `<div class="card hero"><div class="art">${PATOK}</div><div class="eyebrow">Pendampingan pemasangan</div><h2>Belum ada pekerjaan</h2><p class="muted">Buat satu pekerjaan per bidang tanah. Tiap patok difoto, diberi koordinat, lalu diekspor menjadi PDF lampiran pendampingan.</p><div class="row" style="margin-top:16px;position:relative;margin-right:-76px"><button class="pri" data-a="new">Pekerjaan baru</button><button data-a="demo">Lihat contoh</button><button data-a="restore">Pulihkan cadangan</button></div>${store}</div>`; setBar(null); return; }
   app.innerHTML = `<div class="card hero" style="padding:20px"><div class="art" style="width:40px;top:10px">${PATOK}</div><div class="eyebrow">TapalBatas · lapangan</div><h2 style="font-size:24px">Pekerjaan pendampingan</h2><p class="muted small" style="margin:6px 0 0">${jobs.length} bidang tercatat di perangkat ini</p></div><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:20px">Daftar bidang</h2><div class="row"><button class="sm" data-a="restore">Pulihkan</button><button class="sm" data-a="backup">Cadangkan</button></div></div>` +
-    jobs.slice().sort((a,b) => b.created - a.created).map(j => { const n = j.points.length, ok = j.points.filter(p => p.photo && hasCoord(p)).length; return `<button class="card job" data-a="open" data-id="${esc(j.id)}"><div style="flex:1"><div class="t">${esc(j.pemohon || 'Tanpa nama pemohon')}</div><div class="m">${esc([j.desa, j.kec, j.kab].filter(Boolean).join(', ') || 'Lokasi belum diisi')} · ${esc(j.no)}</div></div><span class="pill ${ok === n && n ? 'ok' : 'warn'}">${ok}/${n} titik</span></button>`; }).join('') + store;
+    jobs.slice().sort((a,b) => b.created - a.created).map(j => { const n = j.points.length, ok = j.points.filter(p => p.photo && hasCoord(p)).length; return `<div class="card" style="padding:0;overflow:hidden"><button class="job" style="border:0;border-radius:0;background:transparent" data-a="open" data-id="${esc(j.id)}"><div style="flex:1"><div class="t">${esc(j.pemohon || 'Tanpa nama pemohon')}</div><div class="m">${esc([j.desa, j.kec, j.kab].filter(Boolean).join(', ') || 'Lokasi belum diisi')} · ${esc(j.no)}</div></div><span class="pill ${ok === n && n ? 'ok' : 'warn'}">${ok}/${n} titik</span></button><div class="row" style="border-top:1px solid var(--line);padding:10px 14px;gap:8px"><button class="sm" data-a="open" data-id="${esc(j.id)}">Buka</button><button class="sm pri" data-a="quickpdf" data-id="${esc(j.id)}" ${n ? '' : 'disabled'}>Ekspor PDF</button>${n ? '' : '<span class="small muted">Tambah titik dulu</span>'}</div></div>`; }).join('') + store;
   setBar(`<button class="pri" data-a="new">Pekerjaan baru</button>`);
 }
 function field(k, label, val, type='text', ph=''){ return `<label class="f">${label}<input data-f="${k}" type="${type}" value="${esc(val)}" placeholder="${esc(ph)}"></label>`; }
@@ -193,7 +193,7 @@ function renderJob(app){
   ${j.points.length ? j.points.map((p,i) => `<div class="card pt"><div class="thumb">${p.photo ? `<img src="${p.photo}" alt="Foto ${esc(p.label)}">` : 'Belum ada foto'}</div><div><div class="row" style="justify-content:space-between"><span class="tag">${esc(p.label)}</span><span class="pill ${p.photo && hasCoord(p) ? 'ok' : 'warn'}">${p.photo && hasCoord(p) ? 'Lengkap' : (!p.photo ? 'Perlu foto' : 'Perlu koordinat')}</span></div><div style="font-weight:600">${esc(p.ket)}</div><div class="mono small muted">${hasCoord(p) ? `${f6(p.lat)}, ${f6(p.lon)}` : 'koordinat kosong'}</div><div class="row" style="margin-top:8px"><button class="sm" data-a="edit" data-i="${i}">Ubah</button><button class="sm ghost" data-a="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Naikkan ${esc(p.label)}">↑</button><button class="sm ghost" data-a="down" data-i="${i}" ${i < j.points.length-1 ? '' : 'disabled'} aria-label="Turunkan ${esc(p.label)}">↓</button></div></div></div>`).join('') : `<div class="card empty" style="padding:24px"><p class="muted" style="margin:0">Belum ada titik. Mulai dari sudut utara, lalu searah jarum jam.</p></div>`}
   <div class="card">${sketchSVG(j)}<p class="note">Sketsa dari koordinat ponsel (akurasi beberapa meter). Bukan hasil ukur resmi.</p></div>
   <button class="ghost sm" data-a="deljob" style="color:var(--red)">Hapus pekerjaan ini</button>`;
-  setBar(`<button data-a="addpt">+ Titik ${'T' + (j.points.length + 1)}</button><button class="pri" data-a="export" ${j.points.length ? '' : 'disabled'}>Ekspor PDF</button>`);
+  setBar(`<button data-a="addpt">+ ${'T' + (j.points.length + 1)}</button><button data-a="export" ${j.points.length ? '' : 'disabled'}>Pratinjau</button><button class="pri" data-a="pdf" ${j.points.length ? '' : 'disabled'}>Ekspor PDF</button>`);
 }
 function renderPoint(app){
   const p = curPt, j = cur; $('#hdrSub').textContent = `${j.no} · ${p.label}`;
@@ -223,6 +223,16 @@ function renderExport(app){
 }
 
 /* ---------- PDF ---------- */
+let bannerCache = null;
+async function brandBanner(){
+  if(bannerCache) return bannerCache;
+  const c = document.createElement('canvas'); c.width = 2480; c.height = 620; const x = c.getContext('2d');
+  x.fillStyle = '#0C0E12'; x.fillRect(0, 0, c.width, c.height);
+  const g = x.createRadialGradient(c.width*0.82, -40, 20, c.width*0.82, -40, 1500); g.addColorStop(0, '#5A3022'); g.addColorStop(0.35, '#1F1714'); g.addColorStop(1, 'rgba(12,14,18,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#E2503F'; x.fillRect(0, c.height - 14, c.width, 14);
+  try { const svg = PATOK.replace('width="100%"', 'width="210" height="732" xmlns="http://www.w3.org/2000/svg"'); const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)); x.save(); x.translate(c.width - 330, 40); x.rotate(9 * Math.PI/180); x.shadowColor = 'rgba(226,80,63,0.45)'; x.shadowBlur = 80; x.drawImage(img, 0, 0, 210, 732); x.restore(); } catch(e){}
+  bannerCache = c.toDataURL('image/jpeg', 0.9); return bannerCache;
+}
 async function makePDF(j){
   if(!window.jspdf){ toast('Pustaka PDF belum termuat. Periksa koneksi lalu coba lagi.'); return null; }
   const { jsPDF } = window.jspdf; const doc = new jsPDF({unit:'mm', format:'a4'}); const W = 210, M = 16; let y;
@@ -231,7 +241,12 @@ async function makePDF(j){
   const kv = (k, v) => { doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...mute); doc.text(k, M, y); doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.text(String(v || '-'), M + 48, y, {maxWidth: W - 2*M - 48}); y += 6.2; };
   const sec = t => { y += 3; doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...red); doc.text(t, M, y); doc.setDrawColor(226,218,203); doc.line(M, y + 2, W - M, y + 2); y += 8; doc.setTextColor(...ink); };
   const g = geom(j.points);
-  head('LAMPIRAN DOKUMENTASI PEMASANGAN TANDA BATAS');
+  const bn = await brandBanner(); doc.addImage(bn, 'JPEG', 0, 0, W, W*620/2480);
+  doc.setTextColor(240,101,79); doc.setFont('courier','bold'); doc.setFontSize(8.5); doc.text('PENDAMPINGAN PEMASANGAN TANDA BATAS', M, 14);
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text('Tapal', M, 27); const tw = doc.getTextWidth('Tapal'); doc.setTextColor(240,101,79); doc.text('Batas', M + tw, 27);
+  doc.setTextColor(244,241,236); doc.setFontSize(12.5); doc.text('Lampiran Dokumentasi Pemasangan Tanda Batas', M, 36);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(169,164,155); doc.text(`${j.no}  ·  WA ${WA}`, M, 43);
+  doc.setTextColor(...ink); y = 64;
   doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...mute); doc.text('Dokumentasi pendampingan pemasangan patok oleh TapalBatas, mendukung pemenuhan Pasal 19A ayat (2) Permen ATR/BPN 16/2021.', M, y, {maxWidth: W - 2*M}); y += 10;
   sec('Data pemohon dan lokasi'); kv('Nama pemohon', j.pemohon); kv('Nomor berkas', j.berkas); kv('Lokasi', [j.desa, j.kec, j.kab].filter(Boolean).join(', ')); kv('Tanggal pemasangan', j.tanggal ? fmtDay(j.tanggal) : ''); kv('Petugas pendamping', j.petugas); kv('Jumlah titik', `${j.points.length} titik`); kv('Perkiraan luas', g.P.length >= 3 ? `${Math.round(g.area).toLocaleString('id-ID')} m2 (${(g.area/10000).toFixed(3)} ha), keliling ${Math.round(g.per)} m` : '-');
   sec('Pemilik tanah yang berbatasan'); SISI.forEach(s => kv('Sisi ' + s, j.tetangga[s]));
@@ -272,13 +287,13 @@ async function makePDF(j){
   const n = doc.getNumberOfPages(); for(let i = 1; i <= n; i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...mute); doc.text(`TapalBatas · WA ${WA}`, M, 289); doc.text(`Halaman ${i} dari ${n}`, W - M, 289, {align:'right'}); }
   return doc;
 }
-async function savePDF(){
-  const j = cur; const btn = document.querySelector('[data-a="pdf"]'); if(btn){ btn.disabled = true; btn.textContent = 'Menyusun PDF…'; }
+async function savePDF(btn){
+  const j = cur; const label = btn ? btn.textContent : ''; if(btn){ btn.disabled = true; btn.textContent = 'Menyusun PDF…'; }
   try { const doc = await makePDF(j); if(!doc) return; const name = `Lampiran-Patok-${(j.pemohon || 'pemohon').replace(/[^A-Za-z0-9]+/g,'-')}-${j.no}.pdf`;
     if(dl){ const blob = doc.output('blob'); try { await dl.save({filename:name, data:blob}); toast('PDF tersimpan'); } catch(e){ toast(e && e.code === 'declined' ? 'Unduhan dibatalkan' : 'PDF tidak bisa diunduh di tampilan ini'); } }
     else { doc.save(name); toast('PDF diunduh'); }
   } catch(e){ toast('Gagal menyusun PDF'); }
-  finally { if(btn){ btn.disabled = false; btn.textContent = 'Unduh PDF'; } }
+  finally { if(btn){ btn.disabled = false; btn.textContent = label; } }
 }
 async function backup(){ const data = JSON.stringify({app:'tapalbatas-lapangan', v:1, saved:Date.now(), jobs}); const name = `cadangan-tapalbatas-${new Date().toISOString().slice(0,10)}.json`; if(dl){ try { await dl.save({filename:name, data}); toast('Cadangan tersimpan'); } catch(e){ toast('Cadangan tidak tersimpan'); } } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } }
 
@@ -307,7 +322,8 @@ document.addEventListener('click', async e => {
     navigator.geolocation.getCurrentPosition(pos => { Object.assign(curPt, {lat:pos.coords.latitude, lon:pos.coords.longitude, acc:pos.coords.accuracy, time:curPt.time || Date.now(), src:'gps', srcLabel:'GPS ponsel'}); persist(cur); render(); toast('Lokasi tercatat'); },
       () => { b.disabled = false; b.textContent = 'Ambil GPS'; toast('GPS diblokir di tampilan ini. Tempel koordinat dari Google Maps atau buka aplikasi di peramban.'); }, {enableHighAccuracy:true, timeout:20000, maximumAge:0}); }
   else if(a === 'export'){ view = 'export'; render(); }
-  else if(a === 'pdf') savePDF();
+  else if(a === 'pdf') savePDF(b);
+  else if(a === 'quickpdf'){ cur = jobs.find(j => j.id === b.dataset.id); if(cur) savePDF(b); }
   else if(a === 'backup') backup();
   else if(a === 'restore') $('#restoreIn').click();
 });
