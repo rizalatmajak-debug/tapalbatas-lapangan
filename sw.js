@@ -1,5 +1,5 @@
 // Cache aplikasi agar tetap bisa dibuka di lapangan tanpa sinyal.
-const CACHE = 'tapalbatas-v1';
+const CACHE = 'tapalbatas-v2';
 const CORE = [
   './',
   './index.html',
