@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TapalBatas Lapangan</title>
-<meta name="theme-color" content="#B8321F">
+<meta name="theme-color" content="#0C0E12">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* VOICE: alat kerja lapangan, tenang dan tegas, terbaca di bawah matahari
@@ -17,25 +17,28 @@
    PICTURE: daftar titik T1..Tn dengan foto berstempel koordinat dan sketsa bidang
    COLOUR and TYPE: kertas krem, tinta gelap, merah patok sebagai aksen; Archivo, Atkinson Hyperlegible Next, IBM Plex Mono untuk angka
    LAYOUT: satu kolom ramah HP, tombol 48px, bilah aksi bawah */
-:root{color-scheme:light dark;--bg:light-dark(#F7F3EA,#121417);--card:light-dark(#FFFFFF,#1B1E23);--ink:light-dark(#1F2329,#F1EEE8);--mute:light-dark(#5A5F67,#A9A49B);--line:light-dark(#E2DACB,#2E3238);--red:light-dark(#B8321F,#F0654F);--redInk:light-dark(#FFFFFF,#160B08);--soft:light-dark(#F1E7D6,#24282E);--ok:light-dark(#2F6B3A,#7CC48A);--warn:light-dark(#9A5B00,#F2B45A)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0C0E12;--card:rgba(255,255,255,0.045);--cardSolid:#15181D;--ink:#F4F1EC;--mute:#A9A49B;--line:rgba(244,241,236,0.12);--red:#F0654F;--redDeep:#B02E22;--redInk:#FFFFFF;--soft:rgba(255,255,255,0.06);--ok:#7CC48A;--warn:#F2B45A;--glow:0 0 40px rgba(226,80,63,0.22)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+body{margin:0;background:radial-gradient(circle at 80% -5%, #4A2A20 0%, #1A1513 32%, #0C0E12 62%) fixed,#0C0E12;color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-variation-settings:'wdth' 112;letter-spacing:-0.01em;line-height:1.1;margin:0;text-wrap:balance}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
-header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(12,14,18,0.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px}
 header.top h1{font-size:20px}header.top h1 b{color:var(--red)}
 header.top .sub{font-size:13px;color:var(--mute);margin-left:auto;text-align:right}
+header.top h1{white-space:nowrap}
+@media(max-width:430px){header.top .sub{font-size:11px;max-width:40%}}
 main{max-width:760px;margin:0 auto;padding:16px max(4vw,16px) 120px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.025));border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,0.35);padding:16px;margin-bottom:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
-input,select,textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:rgba(0,0,0,0.35);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 45%,transparent);outline-offset:1px}
-button,.btn{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button.pri,.btn.pri{background:var(--red);color:var(--redInk);border-color:transparent}
+button,.btn{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink);cursor:pointer;transition:transform .16s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.pri,.btn.pri{background:linear-gradient(180deg,#E2503F,#B02E22);color:#fff;border-color:transparent;box-shadow:var(--glow)}
+button:active{transform:translateY(1px)}
+option{background:#15181D;color:#F4F1EC}
 button.ghost{background:transparent}
 button.sm{min-height:40px;font-size:14px;padding:0 12px}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -47,20 +50,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pt{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
 .thumb{width:96px;height:96px;border-radius:10px;background:var(--soft);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);text-align:center;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.tag{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;color:var(--red)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,16px)}
+.tag{font-family:Archivo,sans-serif;font-variation-settings:'wdth' 118;font-weight:800;text-shadow:0 0 18px rgba(240,101,79,0.35);font-size:20px;color:var(--red)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(12,14,18,0.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px max(4vw,16px)}
 .bar .in{max-width:760px;margin:0 auto;display:flex;gap:10px}
 .bar .in>*{flex:1 1 0}
-.sketch{width:100%;aspect-ratio:4/3;background:var(--soft);border-radius:12px;display:block}
+.sketch{width:100%;aspect-ratio:4/3;background:radial-gradient(circle at 50% 40%,#2A211D,#121418 75%);border-radius:12px;display:block}
 .preview{width:100%;border-radius:12px;display:block;background:var(--soft)}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#F4F1EC;color:#0C0E12;box-shadow:0 12px 30px rgba(0,0,0,0.5);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
 .empty{text-align:center;padding:36px 16px}
 .empty h2{font-size:26px;margin-bottom:8px}
 .stat{font-family:Archivo,sans-serif;font-size:28px;font-weight:800}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}td.num{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
+.hero{position:relative;overflow:hidden;padding:26px 96px 24px 20px;text-align:left}
+.hero .art{position:absolute;right:22px;top:14px;width:52px;transform:rotate(9deg);filter:drop-shadow(0 30px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 40px rgba(226,80,63,0.3))}
+.hero h2{font-size:30px;max-width:15ch;margin-bottom:10px;position:relative}
+.hero p{max-width:34ch;position:relative}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:10px;position:relative}
+@media(prefers-reduced-motion:no-preference){.hero .art{animation:float 4s ease-in-out infinite}@keyframes float{0%,100%{translate:0 0}50%{translate:0 -8px}}}
+
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -78,6 +88,7 @@ const WA = '0858-7991-9910';
 const KET = ['Sudut utara','Sudut timur laut','Sudut timur','Sudut tenggara','Sudut selatan','Sudut barat daya','Sudut barat','Sudut barat laut','Titik belok','Titik bersama tetangga'];
 const JENIS = ['Standar 60 (tugu beton, huruf e)','Paralon 100 (huruf b)','Beton 100 (huruf e)','Pipa besi (huruf a)','Kayu keras (huruf c)','Tugu bata (huruf d)'];
 const SISI = ['utara','timur','selatan','barat'];
+const PATOK = '<svg viewBox="0 0 105 365" width="100%" aria-hidden="true" style="display:block; overflow:visible"><defs> <linearGradient id="hero-cf" x1="0" x2="1"><stop offset="0" stop-color="#D5D8DC"/><stop offset="1" stop-color="#A3A8AF"/></linearGradient> <linearGradient id="hero-cs" x1="0" x2="1"><stop offset="0" stop-color="#80868E"/><stop offset="1" stop-color="#555A61"/></linearGradient> <linearGradient id="hero-cyl" x1="0" x2="1"><stop offset="0" stop-color="#8E949B"/><stop offset="0.35" stop-color="#E3E5E8"/><stop offset="1" stop-color="#5E636A"/></linearGradient> <linearGradient id="hero-iron" x1="0" x2="1"><stop offset="0" stop-color="#4A4F56"/><stop offset="0.35" stop-color="#9AA0A7"/><stop offset="1" stop-color="#33373C"/></linearGradient> <linearGradient id="hero-rf" x1="0" x2="1"><stop offset="0" stop-color="#E4513F"/><stop offset="1" stop-color="#AE2D21"/></linearGradient> <linearGradient id="hero-rs" x1="0" x2="1"><stop offset="0" stop-color="#8C2118"/><stop offset="1" stop-color="#641510"/></linearGradient> <linearGradient id="hero-rc" x1="0" x2="1"><stop offset="0" stop-color="#9E271C"/><stop offset="0.35" stop-color="#F06B58"/><stop offset="1" stop-color="#7A1A12"/></linearGradient> <linearGradient id="hero-wf" x1="0" x2="1"><stop offset="0" stop-color="#C79363"/><stop offset="1" stop-color="#9A6A40"/></linearGradient> <linearGradient id="hero-ws" x1="0" x2="1"><stop offset="0" stop-color="#7E532F"/><stop offset="1" stop-color="#5C3B1F"/></linearGradient> <linearGradient id="hero-bf" x1="0" x2="1"><stop offset="0" stop-color="#D9B48E"/><stop offset="1" stop-color="#B98F68"/></linearGradient> <linearGradient id="hero-bs" x1="0" x2="1"><stop offset="0" stop-color="#9A7350"/><stop offset="1" stop-color="#7A5636"/></linearGradient> <linearGradient id="hero-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5233"/><stop offset="1" stop-color="#3A2414"/></linearGradient> <pattern id="hero-grain" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="0.8" fill="#000" opacity="0.16"/><circle cx="9" cy="8" r="0.6" fill="#fff" opacity="0.22"/></pattern> </defs><polygon points="12.0,26.3 64.0,26.3 64.0,338.3 12.0,338.3" fill="url(#hero-cf)"/><polygon points="64.0,26.3 92.6,12.0 92.6,324.0 64.0,338.3" fill="url(#hero-cs)"/><polygon points="12.0,26.3 40.6,12.0 92.6,12.0 64.0,26.3" fill="#E6E8EB"/><polygon points="12.0,26.3 64.0,26.3 64.0,338.3 12.0,338.3" fill="url(#hero-grain)"/><polygon points="12.0,26.3 64.0,26.3 64.0,140.70000000000002 12.0,140.70000000000002" fill="url(#hero-rf)"/><polygon points="64.0,26.3 92.6,12.0 92.6,126.40000000000002 64.0,140.70000000000002" fill="url(#hero-rs)"/><polygon points="12.0,26.3 40.6,12.0 92.6,12.0 64.0,26.3" fill="#F27463"/><polygon points="-18.0,150.70000000000002 10.600000000000001,136.4 128.32,136.4 122.6,150.70000000000002" fill="#6E8B3D" opacity="0.55"/><rect x="-18.0" y="150.70000000000002" width="140.6" height="199.6" fill="url(#hero-soil)" opacity="0.55"/><line x1="-18.0" y1="150.70000000000002" x2="122.6" y2="150.70000000000002" stroke="#2A1A10" stroke-width="1.5"/></svg>';
 let jobs = [], cur = null, curPt = null, view = 'list', dl = null, db = null, memOnly = false;
 
 /* ---------- storage (IndexedDB, falls back to memory) ---------- */
@@ -164,8 +175,8 @@ function render(){
 function renderList(app){
   $('#hdrSub').textContent = 'Dokumentasi patok berkoordinat';
   const store = memOnly ? `<p class="note">Penyimpanan perangkat tidak tersedia di tampilan ini. Data hilang bila halaman ditutup; unduh cadangan secara berkala.</p>` : '';
-  if(!jobs.length){ app.innerHTML = `<div class="card empty"><h2>Belum ada pekerjaan</h2><p class="muted">Buat satu pekerjaan per bidang tanah. Tiap patok difoto, diberi koordinat, lalu diekspor menjadi PDF lampiran pendampingan.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-a="new">Pekerjaan baru</button><button data-a="demo">Lihat contoh</button><button data-a="restore">Pulihkan cadangan</button></div>${store}</div>`; setBar(null); return; }
-  app.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:24px">Pekerjaan</h2><div class="row"><button class="sm" data-a="restore">Pulihkan</button><button class="sm" data-a="backup">Cadangkan</button></div></div>` +
+  if(!jobs.length){ app.innerHTML = `<div class="card hero"><div class="art">${PATOK}</div><div class="eyebrow">Pendampingan pemasangan</div><h2>Belum ada pekerjaan</h2><p class="muted">Buat satu pekerjaan per bidang tanah. Tiap patok difoto, diberi koordinat, lalu diekspor menjadi PDF lampiran pendampingan.</p><div class="row" style="margin-top:16px;position:relative;margin-right:-76px"><button class="pri" data-a="new">Pekerjaan baru</button><button data-a="demo">Lihat contoh</button><button data-a="restore">Pulihkan cadangan</button></div>${store}</div>`; setBar(null); return; }
+  app.innerHTML = `<div class="card hero" style="padding:20px"><div class="art" style="width:40px;top:10px">${PATOK}</div><div class="eyebrow">TapalBatas · lapangan</div><h2 style="font-size:24px">Pekerjaan pendampingan</h2><p class="muted small" style="margin:6px 0 0">${jobs.length} bidang tercatat di perangkat ini</p></div><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:20px">Daftar bidang</h2><div class="row"><button class="sm" data-a="restore">Pulihkan</button><button class="sm" data-a="backup">Cadangkan</button></div></div>` +
     jobs.slice().sort((a,b) => b.created - a.created).map(j => { const n = j.points.length, ok = j.points.filter(p => p.photo && hasCoord(p)).length; return `<button class="card job" data-a="open" data-id="${esc(j.id)}"><div style="flex:1"><div class="t">${esc(j.pemohon || 'Tanpa nama pemohon')}</div><div class="m">${esc([j.desa, j.kec, j.kab].filter(Boolean).join(', ') || 'Lokasi belum diisi')} · ${esc(j.no)}</div></div><span class="pill ${ok === n && n ? 'ok' : 'warn'}">${ok}/${n} titik</span></button>`; }).join('') + store;
   setBar(`<button class="pri" data-a="new">Pekerjaan baru</button>`);
 }
